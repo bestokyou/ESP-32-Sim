@@ -56,7 +56,7 @@ body{
   background-image:
     radial-gradient(1100px 600px at 8% -10%, var(--bg-b), transparent 60%),
     radial-gradient(900px 700px at 100% 110%, var(--bg-a), transparent 60%);
-  -webkit-font-smoothing:antialiased; overflow:hidden;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch;
 }
 body::before{ 
   content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
@@ -69,7 +69,7 @@ button,input,select,textarea{ font:inherit; color:inherit; }
 button{ cursor:pointer; }
 svg.i{ width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
-.app{ position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; gap:18px; padding:20px 24px 24px; }
+.app{ position:relative; z-index:1; height:100vh; height:100dvh; min-height:640px; display:flex; flex-direction:column; gap:18px; padding:20px 24px 24px; }
 .glass{
   background:var(--glass); border:1px solid var(--stroke); border-radius:var(--radius);
   box-shadow:var(--shadow);
@@ -331,9 +331,19 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
 ::-webkit-scrollbar-track{ background:transparent; }
 .screen::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.18); background-clip:padding-box; }
 
-@media (max-width:1180px){
-  body{ overflow:auto; }
-  .app{ height:auto; min-height:100vh; padding:14px 16px 20px; }
+/* Tablet landscape (e.g. iPad Air 1180x820): keep two columns, tighten spacing */
+@media (max-width:1280px) and (min-width:1025px){
+  .app{ gap:12px; padding:12px 14px 14px; min-height:600px; }
+  .main, .col{ gap:12px; }
+  .brand span{ display:none; }
+  .console-card{ flex:0 0 240px; }
+  .editor-card .editor-wrap{ min-height:160px; }
+  .board-area{ min-height:220px; }
+  .pins-panel{ flex-basis:160px; }
+  .seg .lbl-t{ display:none; }
+}
+@media (max-width:1024px){
+  .app{ height:auto; min-height:100vh; min-height:100dvh; padding:14px 16px 20px; }
   .main{ grid-template-columns:minmax(0,1fr); }
   .editor-card{ height:60vh; flex:0 0 auto; }
   .console-card{ flex:0 0 340px; }
