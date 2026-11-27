@@ -362,7 +362,7 @@ function makePrimitiveBoardBase() {
 }
 
 export function initBoard3D(canvas, hooks) {
-  const { getParts, onSelect, getOledCanvas, onLabels } = hooks;
+  const { getParts, onSelect, onToggleSwitch, getOledCanvas, onLabels } = hooks;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -728,7 +728,9 @@ export function initBoard3D(canvas, hooks) {
   function onPointerMove(e) { setHover(pickAt(e.clientX, e.clientY)); }
   function onClick(e) {
     const hit = pickAt(e.clientX, e.clientY);
-    if (hit) onSelect(hit.index);
+    if (!hit) return;
+    if (hit.visualMesh.name === "DIP_Switch" && onToggleSwitch) onToggleSwitch();
+    else onSelect(hit.index);
   }
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("click", onClick);
@@ -796,8 +798,18 @@ export function initBoard3D(canvas, hooks) {
     cap.position.y = cap.userData.restY - (pressed ? BUTTON_TRAVEL : 0);
   }
 
+  // Slider sits at x = +1.25 mm (ON) in board.glb; OFF mirrors it to the left.
+  function setSlideSwitch(muted) {
+    const node = byName.get("DIP_Switch");
+    const slider = node && node.getObjectByName("DIP_Switch_Slider");
+    if (!slider) return;
+    if (slider.userData.onX === undefined) slider.userData.onX = Math.abs(slider.position.x);
+    slider.position.x = muted ? -slider.userData.onX : slider.userData.onX;
+  }
+
   function update(s) {
     if (!s) return;
+    setSlideSwitch(s.muted);
 
     const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(s.rgbCss);
     if (m) setLedLight(+m[1] / 255, +m[2] / 255, +m[3] / 255);
@@ -806,7 +818,7 @@ export function initBoard3D(canvas, hooks) {
     const relay2 = byName.get("RELAY2"); if (relay2) setEmissive(relay2, 0x16a34a, s.relay2);
 
     const buzzer = byName.get("BUZZER");
-    if (buzzer) setEmissive(buzzer, 0xf59e0b, s.tone > 0);
+    if (buzzer) setEmissive(buzzer, 0xf59e0b, s.tone > 0 && !s.muted);
 
     pressButton("BTN_A", s.btnA);
     pressButton("BTN_B", s.btnB);

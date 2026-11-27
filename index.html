@@ -241,6 +241,14 @@ svg.i{ width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; s
   box-shadow:0 4px 8px rgba(0,0,0,.4), inset 0 0 0 1px #0b0d10; }
 .buzzer::after{ content:"+"; position:absolute; left:46px; top:50%; transform:translateY(-52%); font:700 9px/1 "Inter",sans-serif; color:#454b54; }
 .buzzer.on{ box-shadow:0 0 0 7px rgba(245,158,11,.25),0 0 26px rgba(245,158,11,.65); }
+.buzsw{ position:absolute; left:317.1px; top:391.7px; width:36px; height:17.2px; padding:0; border:0; border-radius:1.5px; cursor:pointer; z-index:5;
+  background:#16191d; box-shadow:0 2px 4px rgba(0,0,0,.4), inset 0 0 0 1px #2c3138; }
+.buzsw .slot{ position:absolute; left:8px; right:8px; top:6.1px; height:5px; border-radius:1px; background:#050607; }
+.buzsw .knob{ position:absolute; top:3.6px; left:19px; width:9px; height:10px; border-radius:1px; background:#ecebe6; box-shadow:0 1px 1.5px rgba(0,0,0,.5); transition:left .12s ease; }
+.buzsw.off .knob{ left:8px; }
+.buzsw .t{ position:absolute; top:12.4px; font:700 4px/1 "Inter",sans-serif; color:#8b929c; pointer-events:none; }
+.buzsw .t.l{ left:1.5px; } .buzsw .t.r{ right:2px; }
+.buzsw:focus-visible{ outline:1.5px solid #4a95ff; outline-offset:1px; }
 .usb{ position:absolute; left:248px; top:453px; width:64px; height:28px; border-radius:3px; background:linear-gradient(180deg,#fdfdfe,#c4ccd5); border:1px solid #8f99a4; box-shadow:0 3px 6px rgba(0,0,0,.25); }
 
 .seg button.on{ background:var(--blue); color:#fff; box-shadow:var(--shadow-btn); }
@@ -569,10 +577,6 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
                     <rect x="-23.5" y="-5" width="47" height="12" rx="1" fill="#2a2c30"/>
                     <g fill="#d6b45c"><rect x="-18.5" y="-1.5" width="3" height="3"/><rect x="-6.5" y="-1.5" width="3" height="3"/><rect x="5.5" y="-1.5" width="3" height="3"/><rect x="17.5" y="-1.5" width="3" height="3"/></g>
                   </g>
-                  <rect x="317.1" y="391.7" width="36" height="17.2" rx="1.5" fill="#16191d"/>
-                  <g fill="#ecebe6">
-                    <rect x="321.9" y="391.7" width="4.8" height="9.6"/><rect x="329.1" y="399.3" width="4.8" height="9.6"/><rect x="336.3" y="391.7" width="4.8" height="9.6"/><rect x="343.5" y="391.7" width="4.8" height="9.6"/>
-                  </g>
                 </svg>
 
                 <div class="module"><div class="shield"><div class="name">ESPRESSIF<br>ESP32-WROOM-32</div></div></div>
@@ -600,6 +604,7 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
                 <div class="pot" id="pot" title="ลากเพื่อหมุน VR"><div class="knob"><i id="knob"></i></div></div>
                 <div class="lbl" style="left:160px;top:419px">VR 10K · A36</div>
                 <div class="buzzer" id="buzzer" title="Buzzer 33"></div>
+                <button class="buzsw" id="hwBuzSw" type="button" role="switch" aria-checked="true" title="สวิตช์เสียง Buzzer — เลื่อนซ้าย = ปิดเสียง, ขวา = เปิดเสียง"><span class="slot"></span><span class="knob"></span><span class="t l">OFF</span><span class="t r">ON</span></button>
                 <div class="lbl" style="left:358px;top:397px">Buzzer-33</div>
                 <div class="usb"></div>
               </div>
@@ -1061,7 +1066,8 @@ const PARTS = [
   { x:468, y:345, side:"r", name:"Relay 2", pin:"GPIO 14", desc:"รีเลย์ K2 แบบ Active LOW — <code>digitalWrite(14, LOW)</code> = ON" },
   { x:190, y:454, side:"l", name:"VR 10K", pin:"A36", desc:"ตัวต้านทานปรับค่าได้ อ่านค่า 0–4095 ด้วย <code>analogRead(36)</code> — ลากหมุนบนบอร์ดหรือใช้สไลเดอร์" },
   { x:372, y:442, side:"r", name:"Buzzer", pin:"GPIO 33", desc:"ลำโพง Buzzer มีเสียงจริง ใช้ <code>tone()</code> หรือ <code>ledcWriteTone()</code>" },
-  { x:280, y:467, side:"r", name:"USB Port", pin:"UART0", desc:"พอร์ต USB สำหรับอัปโหลดโค้ดและสื่อสาร Serial (ดูผลที่ Serial Monitor)" }
+  { x:280, y:467, side:"r", name:"USB Port", pin:"UART0", desc:"พอร์ต USB สำหรับอัปโหลดโค้ดและสื่อสาร Serial (ดูผลที่ Serial Monitor)" },
+  { x:320, y:400, side:"l", name:"Buzzer Switch", pin:"ON / OFF", desc:"สวิตช์เลื่อนเปิด-ปิดเสียง Buzzer — เลื่อนไปทาง <b>ON</b> (ขวา) มีเสียง, ทาง <b>OFF</b> (ซ้าย) ปิดเสียง คลิกที่สวิตช์บนบอร์ดเพื่อสลับ โค้ดยังสั่ง <code>tone()</code> ได้ตามปกติ แค่ไม่มีเสียงออกลำโพง" }
 ];
 window.PARTS = PARTS; 
 const tagBox = $("tags");
@@ -1142,6 +1148,14 @@ window.addEventListener("keyup", (e) => {
 });
 window.addEventListener("click", () => S.unlockAudio(), { once:true });
 
+function setBuzzerSwitch(on){
+  S.setBuzzerMuted(!on);
+  store.set("buzzer", on ? "on" : "off");
+}
+window.toggleBuzzerSwitch = () => setBuzzerSwitch(S.HW.buzzerMuted);
+$("hwBuzSw").onclick = (e) => { e.stopPropagation(); S.unlockAudio(); window.toggleBuzzerSwitch(); };
+setBuzzerSwitch(store.get("buzzer") !== "off");
+
 function openHelp(){ $("helpModal").classList.add("open"); }
 function closeHelp(){ $("helpModal").classList.remove("open"); }
 $("btnHelp").onclick = openHelp;
@@ -1175,7 +1189,9 @@ function renderBoard(s){
     el.querySelector(".st").textContent = on ? "ON" : "OFF";
     el.querySelector(".led").classList.toggle("on", on);
   });
-  $("buzzer").classList.toggle("on", s.tone > 0);
+  $("buzzer").classList.toggle("on", s.tone > 0 && !s.muted);
+  $("hwBuzSw").classList.toggle("off", s.muted);
+  $("hwBuzSw").setAttribute("aria-checked", s.muted ? "false" : "true");
   $("hwA").className = "hwbtn " + (s.btnA ? "down" : "up");
   $("hwB").className = "hwbtn " + (s.btnB ? "down" : "up");
   $("millis").textContent = "millis " + s.millis;
@@ -1192,7 +1208,7 @@ function tick(t){
   last = t;
   const s = S.snapshot();
   const p = st.snap;
-  if(!p || p.rgbCss !== s.rgbCss || p.relay1 !== s.relay1 || p.relay2 !== s.relay2 || p.tone !== s.tone ||
+  if(!p || p.rgbCss !== s.rgbCss || p.relay1 !== s.relay1 || p.relay2 !== s.relay2 || p.tone !== s.tone || p.muted !== s.muted ||
      p.btnA !== s.btnA || p.btnB !== s.btnB || p.wifi !== s.wifi || p.millis !== s.millis || p.adc !== s.adc){
     renderBoard(s); st.snap = s;
   }
@@ -1231,6 +1247,7 @@ requestAnimationFrame(tick);
       board3d = initBoard3D(canvas, {
         getParts: () => window.PARTS || [],
         onSelect: (i) => { if(window.showPart) window.showPart(i); },
+        onToggleSwitch: () => { if(window.toggleBuzzerSwitch) window.toggleBuzzerSwitch(); },
         getOledCanvas: () => document.getElementById("oled"),
         onLabels: (pts) => { if(visible && window.placeTags3D) window.placeTags3D(pts); }
       });

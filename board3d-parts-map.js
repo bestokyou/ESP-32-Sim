@@ -11,5 +11,6 @@ export const PART_NAMES_3D = [
   "RELAY2",        
   "POT_VR",        
   "BUZZER",        
-  "USB_Port"       
+  "USB_Port",
+  "DIP_Switch"     // buzzer sound slide switch; its child DIP_Switch_Slider moves left (OFF) / right (ON)
 ];

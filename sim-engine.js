@@ -478,6 +478,7 @@ const HW = {
   btnA:false, btnB:false,
   ledc:{},                                 
   toneFreq:0,
+  buzzerMuted:false,                       // slide switch beside the buzzer: true = OFF (no sound); survives reset like a real switch
   serialBaud:0, serialOpen:false, rx:[],
   wifi:{ mode:1, ssid:"", pass:"", tStart:0, connected:false, beganAt:-1 },
   dirty:true,
@@ -545,6 +546,12 @@ const HW = {
     Audio_.set(this.toneFreq);
     this.dirty=true;
   },
+  setBuzzerMuted(m){
+    this.buzzerMuted=!!m;
+    Audio_.muted=this.buzzerMuted;
+    Audio_.set(this.toneFreq);
+    this.dirty=true;
+  },
 
   shtOk(){ return UI.el.shtOn.checked; },
   temp(){ return +UI.el.tempR.value + (Math.random()-0.5)*0.04; },
@@ -577,7 +584,7 @@ const HW = {
 };
 
 const Audio_ = {
-  ctx:null, osc:null, gain:null, cur:0,
+  ctx:null, osc:null, gain:null, cur:0, muted:false,
   init(){
     if(this.ctx) return;
     try{
@@ -591,6 +598,7 @@ const Audio_ = {
   },
   set(f){
     this.cur=f;
+    if(this.muted) f=0;
     if(!this.ctx){ if(f>0) this.init(); else return; }
     if(!this.ctx) return;
     if(this.ctx.state==="suspended") this.ctx.resume();
@@ -1676,7 +1684,7 @@ function snapshot(){
   return {
     rgbCss:"rgb("+R+","+G+","+B+")",
     rgbGlow: lit? "0 0 26px 12px rgba("+R+","+G+","+B+",.5)" : "none",
-    relay1:r1, relay2:r2, tone:HW.toneFreq,
+    relay1:r1, relay2:r2, tone:HW.toneFreq, muted:HW.buzzerMuted,
     btnA:HW.btnA, btnB:HW.btnB,
     wifi:wifiTxt, wifiOk:st===3, running:RUN.running,
     millis: RUN.running?HW.millis():0,
@@ -1702,6 +1710,7 @@ window.ESP32Sim = {
   run(){ Audio_.init(); compileAndRun(); },
   stop(){ stopRun(false); },
   reset(){ if(RUN.interp) restartSketch(); else compileAndRun(); },
+  setBuzzerMuted(m){ HW.setBuzzerMuted(m); },
   setBtn(which,down){ if(which==="A") HW.btnA=down; else HW.btnB=down; HW.dirty=true; },
   sendSerial(v){ if(!v) return; for(const ch of v+"\n") HW.rx.push(ch); UI.serialLine("[TX] "+v); },
   paintOLED(){ OLED.paint(); },
