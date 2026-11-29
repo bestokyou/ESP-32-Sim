@@ -117,9 +117,22 @@ svg.i{ width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; s
 .icon-btn:hover{ background:var(--glass-strong); color:var(--text); }
 
 .editor-card{ flex:1 1 auto; }
-.ftab{ display:flex; align-items:center; gap:10px; height:46px; padding:0 18px; border-radius:16px 16px 0 0; background:var(--glass-strong); font-weight:600; font-size:15px; margin-bottom:-1px; }
-.ftab .dot{ width:9px; height:9px; border-radius:50%; background:var(--blue); transition:opacity .2s; }
-.ftab .dot.clean{ opacity:0; }
+.ftabs{ position:relative; display:flex; align-items:flex-end; gap:2px; min-width:0; flex:0 1 auto; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; margin-bottom:-1px; }
+.ftabs::-webkit-scrollbar{ display:none; }
+.ftab{ flex:0 0 auto; display:flex; align-items:center; gap:8px; height:46px; padding:0 8px 0 16px; border-radius:16px 16px 0 0; color:var(--muted); font-weight:500; font-size:14px; cursor:pointer; user-select:none; white-space:nowrap; }
+.ftab:hover{ background:var(--glass-soft); color:var(--text); }
+.ftab.on{ background:var(--glass-strong); color:var(--text); font-weight:600; font-size:15px; }
+.ftab .ico{ width:16px; height:16px; flex:0 0 auto; }
+.ftab.running .ico{ color:var(--green); }
+.ftab .nm{ max-width:160px; overflow:hidden; text-overflow:ellipsis; }
+.ftab .dot{ width:8px; height:8px; border-radius:50%; background:var(--blue); flex:0 0 auto; }
+.ftab .dot.clean{ display:none; }
+.ftab.err .dot{ display:block; background:var(--red); }
+.ftab .x{ width:24px; height:24px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:var(--muted); padding:0; opacity:.55; }
+.ftab .x svg.i{ width:14px; height:14px; }
+.ftab:hover .x, .ftab.on .x{ opacity:1; }
+.ftab .x:hover{ background:var(--glass); color:var(--text); }
+.ftab.only .x{ display:none; }
 .exsel{ position:relative; display:flex; align-items:center; margin-left:4px; }
 .exsel select{ appearance:none; height:34px; border-radius:10px; border:1px solid var(--line-2); background:var(--glass-soft); padding:0 30px 0 32px; font-size:13px; color:var(--muted); max-width:260px; outline:none; cursor:pointer; text-overflow:ellipsis; }
 .exsel select:hover{ color:var(--text); background:var(--glass-strong); }
@@ -376,7 +389,8 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   .srow input[type=range]{ grid-column:1 / 4; grid-row:2; }
   .srow input[type=text]{ grid-column:1 / 4; grid-row:2; }
   .card-head{ flex-wrap:wrap; }
-  .exsel select{ max-width:170px; }
+  .ftabs{ flex:1 1 100%; }
+  .exsel select{ max-width:150px; }
   .cfoot .vsep{ display:none; }
   .seg .lbl-t{ display:none; }
 }
@@ -448,8 +462,8 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
     <section class="col col-left">
       <div class="card glass editor-card" id="editorCard">
         <div class="card-head">
-          <div class="ftab"><svg class="i"><use href="#i-file"/></svg><span id="fileName">main.ino</span><span class="dot clean" id="dirtyDot"></span></div>
-          <button class="icon-btn" id="btnNew" title="ไฟล์ใหม่ (Blank)"><svg class="i"><use href="#i-plus"/></svg></button>
+          <div class="ftabs" id="fileTabs" role="tablist" aria-label="ไฟล์ที่เปิดอยู่"></div>
+          <button class="icon-btn" id="btnNew" title="แท็บใหม่ (Blank)" aria-label="แท็บใหม่"><svg class="i"><use href="#i-plus"/></svg></button>
           <label class="exsel" title="ตัวอย่างโค้ด">
             <svg class="i lead"><use href="#i-book"/></svg>
             <select id="exampleSel"></select>
@@ -461,7 +475,7 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
             <button class="icon-btn" id="btnMore" title="เมนู"><svg class="i"><use href="#i-more"/></svg></button>
             <div class="menu" id="moreMenu">
               <button data-act="open"><svg class="i"><use href="#i-up"/></svg>เปิดไฟล์ .ino…</button>
-              <button data-act="save"><svg class="i"><use href="#i-dl"/></svg>ดาวน์โหลด main.ino</button>
+              <button data-act="save"><svg class="i"><use href="#i-dl"/></svg>ดาวน์โหลด <span id="saveName">main.ino</span></button>
               <button data-act="copy"><svg class="i"><use href="#i-copy"/></svg>คัดลอกโค้ดทั้งหมด</button>
               <hr>
               <button data-act="help"><svg class="i"><use href="#i-help"/></svg>วิธีใช้งาน &amp; คีย์ลัด</button>
@@ -699,7 +713,8 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
     <ul>
       <li>กดปุ่ม <b>A</b> / <b>B</b> บนบอร์ด หรือคีย์ <kbd>A</kbd> <kbd>B</kbd> (กดค้างได้)</li>
       <li><kbd>Ctrl</kbd>+<kbd>R</kbd> หรือ <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = Verify &amp; Run · <kbd>Ctrl</kbd>+<kbd>.</kbd> = Stop · ปุ่ม RST บนบอร์ด = รีเซ็ต</li>
-      <li><kbd>Ctrl</kbd>+<kbd>S</kbd> = ดาวน์โหลดโค้ดเป็น main.ino · <kbd>Ctrl</kbd>+<kbd>/</kbd> = คอมเมนต์บรรทัด</li>
+      <li>ปุ่ม <b>+</b> = เปิดแท็บใหม่ · แต่ละแท็บเป็นโปรแกรมแยกกัน กด Run จะรันเฉพาะแท็บที่เปิดอยู่ (แท็บที่กำลังรันมีเครื่องหมาย ▶) · ดับเบิลคลิกที่แท็บเพื่อเปลี่ยนชื่อ</li>
+      <li><kbd>Ctrl</kbd>+<kbd>S</kbd> = ดาวน์โหลดโค้ดของแท็บที่เปิดอยู่ · <kbd>Ctrl</kbd>+<kbd>/</kbd> = คอมเมนต์บรรทัด</li>
       <li>หมุน VR ด้วยการลากบนปุ่มสีน้ำเงิน หรือใช้สไลเดอร์ VR/LDR</li>
       <li>Buzzer มีเสียงจริง — คลิกที่หน้าเว็บ 1 ครั้งเพื่ออนุญาตเสียง</li>
       <li>แท็บ WiFi Router ใช้จำลองสัญญาณ — SSID/รหัสในโค้ดต้องตรงกัน</li>
@@ -723,7 +738,6 @@ if(!S){ document.body.innerHTML = "<p style='padding:40px'>โหลด sim-engi
 
 const names = Object.keys(S.EXAMPLES);
 const st = {
-  exampleName: names[0], baseCode: S.EXAMPLES[names[0]],
   baud: 115200, badge: "idle", badgeKind: "", errLine: 0,
   tab: "out", rev: -1, serLen: 0, snap: null, zoom: 1, fit: 1
 };
@@ -756,24 +770,149 @@ function renderEditor(){
   let g = "";
   for(let i = 1; i <= n; i++) g += '<div' + (i === st.errLine ? ' class="err"' : '') + '>' + i + '</div>';
   gutter.innerHTML = g + "<div>&nbsp;</div><div>&nbsp;</div>";
-  $("dirtyDot").classList.toggle("clean", v === st.baseCode);
+  const t = activeTab();
+  if(t){
+    t.code = v;
+    const el = tabsBox.querySelector('[data-id="' + t.id + '"] .dot');
+    if(el) el.classList.toggle("clean", !isDirty(t));
+  }
   syncScroll();
 }
 function syncScroll(){
   hl.scrollTop = code.scrollTop; hl.scrollLeft = code.scrollLeft;
   gutter.scrollTop = code.scrollTop;
 }
+/* ---------- File tabs ----------
+   Each tab is its own sketch. Run compiles only the tab that is open at that moment;
+   the tab that is running keeps a ▶ mark even after you switch to another tab. */
+const MAX_TABS = 20;
+const tabsBox = $("fileTabs");
+const tabsState = { tabs: [], active: 0, seq: 0 };
+st.runTabId = 0;
+const blankCode = () => S.EXAMPLES[names[0]];
+function activeTab(){ return tabsState.tabs.find(t => t.id === tabsState.active) || null; }
+function tabById(id){ return tabsState.tabs.find(t => t.id === id) || null; }
+function isDirty(t){ return t.code !== t.base; }
+function isUntouched(t){ return !isDirty(t); }
+function nextSketchName(){
+  const used = new Set(tabsState.tabs.map(t => t.name));
+  for(let i = 1; ; i++){ const n = "sketch" + i + ".ino"; if(!used.has(n)) return n; }
+}
+function uniqueName(n){
+  const used = new Set(tabsState.tabs.map(t => t.name));
+  if(!used.has(n)) return n;
+  const m = n.match(/^(.*?)(\.[^.]*)?$/), stem = m[1], ext = m[2] || "";
+  for(let i = 2; ; i++){ const c = stem + "-" + i + ext; if(!used.has(c)) return c; }
+}
 let saveT;
+function saveTabs(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const data = { active: tabsState.active, seq: tabsState.seq,
+      tabs: tabsState.tabs.map(t => ({ id: t.id, name: t.name, code: t.code, base: t.base, example: t.example })) };
+    store.set("tabs", JSON.stringify(data));
+  }, 300);
+}
+function makeTab(name, src, base, example){
+  const t = { id: ++tabsState.seq, name: name, code: src, base: base, example: example || null, errLine: 0, scroll: 0 };
+  tabsState.tabs.push(t);
+  return t;
+}
+function renderTabs(){
+  const runId = st.badgeKind === "run" ? st.runTabId : 0;
+  const only = tabsState.tabs.length === 1;
+  tabsBox.innerHTML = "";
+  tabsState.tabs.forEach(t => {
+    const el = document.createElement("div");
+    el.className = "ftab" + (t.id === tabsState.active ? " on" : "") + (t.id === runId ? " running" : "") + (t.errLine ? " err" : "") + (only ? " only" : "");
+    el.dataset.id = t.id;
+    el.setAttribute("role", "tab");
+    el.setAttribute("aria-selected", t.id === tabsState.active ? "true" : "false");
+    el.title = t.name + (t.id === runId ? " — กำลังรัน" : "") + " (ดับเบิลคลิกเพื่อเปลี่ยนชื่อ)";
+    el.innerHTML = '<svg class="i ico"><use href="' + (t.id === runId ? "#i-play" : "#i-file") + '"/></svg><span class="nm"></span>' +
+      '<span class="dot' + (isDirty(t) ? "" : " clean") + '"></span>' +
+      '<button class="x" title="ปิดแท็บ"><svg class="i"><use href="#i-x"/></svg></button>';
+    el.querySelector(".nm").textContent = t.name;
+    el.querySelector(".x").setAttribute("aria-label", "ปิดแท็บ " + t.name);
+    tabsBox.appendChild(el);
+  });
+  const a = activeTab();
+  $("saveName").textContent = a ? a.name : "main.ino";
+  // Keep the active tab visible in the scrolling tab bar (without scrolling the page).
+  const on = tabsBox.querySelector(".ftab.on");
+  if(on){
+    const l = on.offsetLeft, r = l + on.offsetWidth;
+    if(l < tabsBox.scrollLeft) tabsBox.scrollLeft = l - 8;
+    else if(r > tabsBox.scrollLeft + tabsBox.clientWidth) tabsBox.scrollLeft = r - tabsBox.clientWidth + 8;
+  }
+}
+function showTab(t){
+  const prev = activeTab();
+  if(prev && prev !== t) prev.scroll = code.scrollTop;
+  tabsState.active = t.id;
+  code.value = t.code;
+  st.errLine = t.errLine || 0;
+  exSel.value = t.example && S.EXAMPLES[t.example] ? t.example : names[0];
+  if(t.example) setHash(t.example);
+  else if(location.hash) history.replaceState(null, "", location.pathname + location.search);
+  renderTabs();
+  renderEditor();
+  code.scrollTop = t.scroll || 0; syncScroll();
+  saveTabs();
+}
+function newTab(name, src, base, example){
+  if(tabsState.tabs.length >= MAX_TABS){ toast("เปิดได้สูงสุด " + MAX_TABS + " แท็บ — ปิดแท็บที่ไม่ใช้ก่อน"); return null; }
+  const t = makeTab(uniqueName(name), src, base, example);
+  showTab(t);
+  return t;
+}
+function closeTab(id){
+  const t = tabById(id); if(!t) return;
+  if(tabsState.tabs.length === 1) return;
+  if(isDirty(t) && !confirm("ปิดแท็บ \"" + t.name + "\"? โค้ดที่แก้ไขไว้ในแท็บนี้จะหายไป")) return;
+  const i = tabsState.tabs.indexOf(t);
+  tabsState.tabs.splice(i, 1);
+  if(st.runTabId === id) st.runTabId = 0;
+  if(tabsState.active === id) showTab(tabsState.tabs[Math.min(i, tabsState.tabs.length - 1)]);
+  else { renderTabs(); saveTabs(); }
+}
+function renameTab(id){
+  const t = tabById(id); if(!t) return;
+  let n = prompt("ชื่อแท็บ", t.name);
+  if(n == null) return;
+  n = n.trim().replace(/[\\/:*?"<>|]/g, "");
+  if(!n) return;
+  if(!/\.[a-z0-9]+$/i.test(n)) n += ".ino";
+  if(n !== t.name){ t.name = ""; t.name = uniqueName(n); }
+  renderTabs(); saveTabs();
+}
+tabsBox.addEventListener("click", (e) => {
+  const el = e.target.closest(".ftab"); if(!el) return;
+  const id = +el.dataset.id;
+  if(e.target.closest(".x")){ e.stopPropagation(); closeTab(id); return; }
+  if(id !== tabsState.active) showTab(tabById(id));
+});
+tabsBox.addEventListener("dblclick", (e) => {
+  const el = e.target.closest(".ftab"); if(!el || e.target.closest(".x")) return;
+  renameTab(+el.dataset.id);
+});
+tabsBox.addEventListener("auxclick", (e) => {   // middle-click closes a tab, like a browser
+  const el = e.target.closest(".ftab"); if(el && e.button === 1){ e.preventDefault(); closeTab(+el.dataset.id); }
+});
+
 function setCode(v, base){
+  const t = activeTab();
   code.value = v;
-  if(base !== undefined) st.baseCode = base;
+  if(t && base !== undefined) t.base = base;
+  if(t) t.errLine = 0;
   st.errLine = 0;
   renderEditor();
-  clearTimeout(saveT); saveT = setTimeout(() => store.set("code", code.value), 300);
+  renderTabs();
+  saveTabs();
 }
 code.addEventListener("input", () => {
   renderEditor();
-  clearTimeout(saveT); saveT = setTimeout(() => store.set("code", code.value), 300);
+  saveTabs();
 });
 code.addEventListener("scroll", syncScroll);
 function insertText(t){
@@ -824,39 +963,69 @@ function setHash(n){
   const h = "#" + slugOf[n];
   if(location.hash !== h) history.replaceState(null, "", h);
 }
-function loadExample(n){
-  st.exampleName = n; exSel.value = n; store.set("example", n);
-  setCode(S.EXAMPLES[n], S.EXAMPLES[n]);
-  clearTimeout(saveT); store.set("code", code.value);
-  setHash(n);
+function exampleTabName(n){
+  return n === names[0] ? nextSketchName() : slugOf[n] + ".ino";
+}
+// Open an example: reuse an untouched tab that already holds it, else fill the current
+// tab if it is still untouched, else open a new tab. Edited code is never replaced.
+function openExample(n){
+  const src = S.EXAMPLES[n];
+  const same = n !== names[0] && tabsState.tabs.find(t => t.example === n && isUntouched(t));
+  if(same){ showTab(same); return; }
+  const a = activeTab();
+  if(a && isUntouched(a)){
+    a.example = n; a.name = "";
+    a.name = n === names[0] ? nextSketchName() : uniqueName(slugOf[n] + ".ino");
+    a.code = a.base = src; a.errLine = 0; a.scroll = 0;
+    showTab(a);
+    return;
+  }
+  newTab(exampleTabName(n), src, src, n);
+}
+// A #ex link shows the tab that already has that example (even if edited), so reloading
+// the page or following the same link again does not pile up duplicate tabs.
+function openLinkedExample(n){
+  const t = tabsState.tabs.find(t => t.example === n);
+  if(t) showTab(t); else openExample(n);
 }
 
-const saved = store.get("code");
-const savedEx = store.get("example");
-const linkedEx = hashExample();
-if(linkedEx && linkedEx !== savedEx){
-  loadExample(linkedEx);
-} else {
-  if(savedEx && S.EXAMPLES[savedEx]){ st.exampleName = savedEx; exSel.value = savedEx; }
-  setCode(saved != null ? saved : S.EXAMPLES[st.exampleName], S.EXAMPLES[st.exampleName]);
-  setHash(st.exampleName);
-}
+(function initTabs(){
+  let data = null;
+  try{ data = JSON.parse(store.get("tabs") || "null"); }catch(e){ data = null; }
+  if(data && Array.isArray(data.tabs) && data.tabs.length){
+    data.tabs.forEach(t => {
+      if(typeof t.code !== "string") return;
+      tabsState.tabs.push({ id: +t.id, name: String(t.name || "sketch.ino"), code: t.code,
+        base: typeof t.base === "string" ? t.base : t.code, example: S.EXAMPLES[t.example] ? t.example : null, errLine: 0, scroll: 0 });
+    });
+    tabsState.seq = Math.max(+data.seq || 0, ...tabsState.tabs.map(t => t.id));
+    tabsState.active = tabById(+data.active) ? +data.active : (tabsState.tabs[0] && tabsState.tabs[0].id);
+  }
+  if(!tabsState.tabs.length){
+    // First visit after the tabs update: move the single saved sketch into the first tab.
+    const savedEx = S.EXAMPLES[store.get("example")] ? store.get("example") : names[0];
+    const saved = store.get("code");
+    const t = makeTab(exampleTabName(savedEx), saved != null ? saved : S.EXAMPLES[savedEx], S.EXAMPLES[savedEx], savedEx);
+    tabsState.active = t.id;
+  }
+  const linked = hashExample();
+  if(linked) openLinkedExample(linked); else showTab(activeTab());
+})();
 
 exSel.onchange = () => {
-  const n = exSel.value;
-  if(code.value !== st.baseCode && !confirm("โหลดตัวอย่าง \"" + n + "\" ? โค้ดที่แก้ไขไว้จะถูกแทนที่")){ exSel.value = st.exampleName; return; }
-  loadExample(n);
+  openExample(exSel.value);
+  const a = activeTab(); exSel.value = a && a.example ? a.example : names[0];
+  code.focus();
 };
 window.addEventListener("hashchange", () => {
   const n = hashExample();
-  if(!n || n === st.exampleName) return;
-  if(code.value !== st.baseCode && !confirm("โหลดตัวอย่าง \"" + n + "\" ? โค้ดที่แก้ไขไว้จะถูกแทนที่")){ setHash(st.exampleName); return; }
-  loadExample(n);
+  const a = activeTab();
+  if(!n || (a && a.example === n)) return;
+  openLinkedExample(n);
 });
 $("btnNew").onclick = () => {
-  if(code.value !== st.baseCode && !confirm("เริ่มไฟล์ใหม่? โค้ดที่แก้ไขไว้จะถูกแทนที่")) return;
-  loadExample(names[0]);
-  code.focus();
+  const b = blankCode();
+  if(newTab(nextSketchName(), b, b, names[0])) code.focus();
 };
 $("btnClearCode").onclick = () => {
   if(!code.value.trim()) return;
@@ -865,6 +1034,10 @@ $("btnClearCode").onclick = () => {
   code.focus();
 };
 
+function downloadActive(){
+  const a = activeTab();
+  download(a ? a.name : "main.ino", code.value);
+}
 function download(name, text){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type:"text/plain;charset=utf-8" }));
@@ -887,14 +1060,24 @@ moreMenu.onclick = (e) => {
   const b = e.target.closest("button"); if(!b) return;
   const act = b.dataset.act;
   if(act === "open") $("fileIn").click();
-  if(act === "save") download("main.ino", code.value);
+  if(act === "save") downloadActive();
   if(act === "copy") copyText(code.value);
   if(act === "help") openHelp();
 };
 $("fileIn").onchange = (e) => {
   const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = () => { setCode(String(r.result), String(r.result)); $("fileName").textContent = f.name; toast("เปิด " + f.name); };
+  r.onload = () => {
+    const src = String(r.result);
+    const a = activeTab();
+    if(a && isUntouched(a)){
+      // Reuse an untouched tab instead of leaving an empty one behind.
+      a.name = ""; a.name = uniqueName(f.name); a.example = null;
+      a.code = a.base = src; a.errLine = 0; a.scroll = 0;
+      showTab(a);
+    } else if(!newTab(f.name, src, src, null)) return;
+    toast("เปิด " + f.name);
+  };
   r.readAsText(f); e.target.value = "";
 };
 
@@ -913,10 +1096,17 @@ $("btnCode").onclick = () => {
   setTimeout(measureBoard, 30);
 };
 
-S.HOST.source = () => code.value;
-S.HOST.badge = (t, k) => { st.badge = t; st.badgeKind = k || ""; renderStatus(); };
+// The engine reads the source once, when Run compiles it: remember which tab that was.
+S.HOST.source = () => { const a = activeTab(); st.runTabId = a ? a.id : 0; return code.value; };
+S.HOST.badge = (t, k) => { st.badge = t; st.badgeKind = k || ""; renderStatus(); renderTabs(); };
 S.HOST.baud = (b) => { st.baud = b; $("baudSel").value = String(b); if($("baudSel").value !== String(b)){ const o = document.createElement("option"); o.textContent = b; $("baudSel").appendChild(o); $("baudSel").value = String(b); } renderBaud(); };
-S.HOST.errLine = (n) => { st.errLine = n; renderEditor(); if(n) scrollToLine(n); };
+// Error lines belong to the tab that was compiled, even if another tab is on screen now.
+S.HOST.errLine = (n) => {
+  const t = tabById(st.runTabId) || activeTab();
+  if(t) t.errLine = n;
+  if(!t || t.id === tabsState.active){ st.errLine = n; renderEditor(); if(n) scrollToLine(n); }
+  renderTabs();
+};
 S.HOST.canvas = $("oled");
 S.paintOLED();
 
@@ -1133,7 +1323,7 @@ window.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
   if((e.ctrlKey || e.metaKey) && (k === "r" || k === "enter")){ e.preventDefault(); S.run(); return; }
   if((e.ctrlKey || e.metaKey) && k === "."){ e.preventDefault(); S.stop(); return; }
-  if((e.ctrlKey || e.metaKey) && k === "s"){ e.preventDefault(); download("main.ino", code.value); return; }
+  if((e.ctrlKey || e.metaKey) && k === "s"){ e.preventDefault(); downloadActive(); return; }
   if(k === "escape"){ closeHelp(); return; }
   const tag = (e.target.tagName || "").toUpperCase();
   if(tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
