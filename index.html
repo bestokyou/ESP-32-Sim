@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="./sim-engine.js"></script>
+<script src="./sim-engine.js?v=20261129"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1149,7 +1149,7 @@ window.addEventListener("keyup", (e) => {
 window.addEventListener("click", () => S.unlockAudio(), { once:true });
 
 function setBuzzerSwitch(on){
-  S.setBuzzerMuted(!on);
+  if(S.setBuzzerMuted) S.setBuzzerMuted(!on);
   store.set("buzzer", on ? "on" : "off");
 }
 window.toggleBuzzerSwitch = () => setBuzzerSwitch(S.HW.buzzerMuted);
@@ -1236,7 +1236,7 @@ requestAnimationFrame(tick);
   let visible = false;
 
   function loadModule(){
-    if(!loading) loading = import("./board3d.js").catch((e) => { loading = null; throw e; });
+    if(!loading) loading = import("./board3d.js?v=20261129").catch((e) => { loading = null; throw e; });
     return loading;
   }
 

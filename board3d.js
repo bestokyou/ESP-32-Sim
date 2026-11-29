@@ -6,12 +6,13 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutlinePass } from "three/addons/postprocessing/OutlinePass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { PART_NAMES_3D } from "./board3d-parts-map.js";
+import { PART_NAMES_3D } from "./board3d-parts-map.js?v=20261129";
 
 const BOARD_PX_W = 560, BOARD_PX_H = 500;
 const SCALE = 0.14 / BOARD_PX_W;
 const BOARD_THICKNESS = 0.0016; 
-const MODEL_URL = new URL("./assets/models/board.glb", import.meta.url).href;
+// Bump ?v= whenever board.glb is re-exported so browsers fetch the new model instead of a cached one.
+const MODEL_URL = new URL("./assets/models/board.glb?v=20261129", import.meta.url).href;
 
 function boardToScene(x, y) {
   return { x: (x - BOARD_PX_W / 2) * SCALE, z: (y - BOARD_PX_H / 2) * SCALE };
